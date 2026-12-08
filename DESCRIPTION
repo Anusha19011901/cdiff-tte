@@ -1,0 +1,20 @@
+Type: Project
+Package: cdiffTTE
+Title: Target Trial Emulation of PPI vs H2RA Initiation and C. difficile Risk
+Version: 0.1.0
+Description: A {targets} pipeline emulating a target trial that compares new
+    users of proton pump inhibitors (PPI) with new users of histamine-2
+    receptor antagonists (H2RA) on the risk of Clostridioides difficile
+    infection, using CMS DE-SynPUF synthetic Medicare claims in DuckDB.
+License: MIT
+Encoding: UTF-8
+Imports:
+    DBI,
+    dbplyr,
+    dplyr,
+    duckdb,
+    lubridate,
+    targets,
+    tarchetypes,
+    testthat,
+    tidyr

@@ -53,3 +53,12 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# Project-specific
+data/
+_targets/
+.venv/
+.Rhistory
+.RData
+.Rproj.user
+.DS_Store

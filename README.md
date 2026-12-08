@@ -1,2 +1,5 @@
-# cdiff-tte
-PI vs H2RA target trial emulation in synthetic Medicare claims, with a simulation study
+# PPI vs H2RA: a target trial emulation in Medicare claims
+
+![tests](https://github.com/Anusha19011901/cdiff-tte/actions/workflows/tests.yaml/badge.svg)
+
+Work in progress.
