@@ -90,5 +90,26 @@ list(
   tar_target(love_plot_png, plot_love(baseline, iptw, "outputs/figures/love_plot.png"),
              format = "file"),
   # Fails the pipeline if any |weighted SMD| >= 0.1; outcome steps will depend on it.
-  tar_target(balance_gate, check_balance(balance))
+  tar_target(balance_gate, check_balance(balance)),
+
+  # ---- ITT outcome analysis (protocol Section 4.1, steps 6, 7, 9) ------------
+  # Unblinded only through itt_outcome_data(), which requires balance_gate.
+  tar_target(itt_data, itt_outcome_data(analytic_cohort, iptw, balance_gate)),
+  # cdiff (primary) and cataract (negative control); S4 is descriptive only.
+  tar_target(itt_effect_data, itt_data[c("cdiff", "cataract")]),
+  tar_target(itt_checks, check_itt(analytic_cohort, itt_data)),
+  tar_target(itt_bootstrap, bootstrap_itt(baseline, itt_effect_data, B = 500, seed = 2026,
+                                          workers = max(1, parallel::detectCores() - 1))),
+  tar_target(itt_results, {
+    itt_checks
+    itt_results_table(itt_effect_data, itt_bootstrap)
+  }),
+  tar_target(itt_counts, itt_event_counts(itt_data)),
+  tar_target(s4_results, s4_descriptive(itt_data$cdiff_inpatient)),
+  tar_target(itt_results_csv,
+             write_itt_results(itt_results, itt_counts, s4_results, itt_bootstrap,
+                               "outputs/itt_results.csv"),
+             format = "file"),
+  tar_target(itt_cuminc_png, plot_itt_cuminc(itt_curves(itt_data$cdiff), "outputs/figures/itt_cuminc.png"),
+             format = "file")
 )
