@@ -38,3 +38,36 @@ SHA-256. A run from scratch on 2026-12-08 reproduced all 8 CSVs exactly.
 
 CMS documentation (data users document, codebook, FAQ) is saved in
 `data/raw/docs/`.
+
+## Protocol judgment calls (protocol v0.2)
+
+Full rules are in `protocol/protocol.md`, Section 2.1, under the same J numbers.
+
+**2026-12-18**
+
+- **J1 Drug identification:** map NDC11 (`PROD_SRVC_ID`) to ingredients from a public source; report the share of PDE rows that map to any ingredient and to PPI/H2RA, and flag if under ~50% map. *Reason:* the PDE file has no drug names, and its NDCs were synthesized, so coverage of the mapping must be shown before it is trusted.
+- **J2 Baseline coverage:** require 12 months of Part A, B and D in the calendar year before index. *Reason:* the index-year counts include months after index, which would select on the future.
+- **J3 HMO exclusion:** require 0 HMO months in the year before index. *Reason:* Medicare Advantage care is mostly missing from fee-for-service claims, so covariates and outcomes would be under-captured.
+- **J4 Loss of coverage:** censor at the end of month *m* (the smallest of the A/B/D counts) in any non-death year with *m* < 12; exclude people whose computed coverage ends on or before index as inconsistent records; report both counts in feasibility. *Reason:* yearly counts are the only coverage data, "gap-free from January" is the simplest defensible assumption, and an end date before index means the record contradicts itself.
+- **J5 Age:** whole years at index from the 2008 `BENE_BIRTH_DT`. *Reason:* birth dates are coarsened and may differ across years, so one fixed source is used.
+- **J6 Death:** earliest non-missing `BENE_DEATH_DT` across years; also count claims dated after death in feasibility. *Reason:* one consistent death date is needed for the competing event, and claims after death would show how reliable it is.
+- **J7 Chronic-condition flags:** use the calendar year before index. *Reason:* the flags summarize a whole calendar year, so index-year flags would include post-index claims.
+- **J8 Utilization counts:** inpatient stays = distinct `CLM_ID`, outpatient visits = distinct `CLM_FROM_DT` dates. *Reason:* one inpatient claim can span two segment rows, and one visit can generate several claims.
+- **J9 Event dating:** event date = `CLM_FROM_DT`; a *C. diff* code on the index date excludes the person. *Reason:* the start date is the earliest evidence of the event, and a same-day code suggests the infection came before or prompted treatment.
+- **J10 Diagnosis fields:** use every diagnosis field (claim, admitting and carrier line codes) for every diagnosis rule. *Reason:* it captures the most events, and S4 (inpatient-only) checks how much this matters.
+- **J11 Code format:** match ICD-9 without decimals (exact for 00845, prefix for ranges); confirm the format with aggregate counts. *Reason:* the codebook doesn't state the format, so it has to be checked.
+- **J12 Index selection:** first PPI/H2RA fill in 2009–2010 only, with sequential trials listed as an extension. *Reason:* one trial per person keeps variance estimation simple; sequential trials would add data but need clustered variance.
+- **J13 Covariate codelists:** antibiotics = ATC J01 ingredients in the major oral and injectable classes plus metronidazole; GI bleed/ulcer = ICD-9 531–534 and 578; distinct drugs counted as ingredients. *Reason:* antibiotics are the strongest *C. diff* risk factor, and GI bleeding or ulcers drive the choice of PPI, so both are key confounders.
+- **J14 End of data:** keep 2010 index dates and censor at 31 Dec 2010; add S6 restricting to 2009 index dates. *Reason:* censoring based only on calendar time is plausibly unrelated to the outcome, and S6 checks that assumption.
+- **J15 Treatment episodes:** set 0 or missing days' supply to the class median, cap days' supply at 90, carry over at most 30 days of stockpile, and count adding the other class as switching. *Reason:* the FAQ warns of zero days' supply, and the caps stop implausible values from stretching episodes.
+- **J16 Censoring model:** pooled logistic on 30-day intervals, with baseline covariates plus a previous-interval inpatient stay and a previous-interval antibiotic fill. *Reason:* antibiotics and hospitalization likely predict both stopping the drug and *C. diff*, so they must be in the censoring weights.
+- **J17 Fallback outcome:** pneumonia hospitalization = ICD-9 480–486 as the principal inpatient diagnosis. *Reason:* a principal diagnosis picks out pneumonia that caused the admission, not pneumonia acquired in hospital.
+
+**2026-12-18 (second round)**
+
+- **J13 update, antibiotic list:** keep ceftriaxone, nitrofurantoin, linezolid and metronidazole. Add a limitation that a prior metronidazole fill may reflect an uncoded past *C. diff* (it was first-line treatment in 2009–2010 and is also used for *H. pylori*). *Reason:* all four are systemic antibacterials that raise *C. diff* risk; the ambiguity is disclosed, not hidden by dropping the drug.
+- **J18 Prior oral vancomycin:** exclude anyone with an oral vancomycin fill in the 365-day look-back; fidaxomicin is not included (approved 2011, so absent from 2008–2010 data). *Reason:* oral vancomycin is used almost only to treat *C. diff*, so a fill signals a probable uncoded prior infection.
+- **J16 confirmed:** the inpatient-stay and antibiotic covariates in the censoring model are both lagged one interval. *Reason:* the model may only use information from before each censoring time.
+- **J10 confirmed:** every diagnosis rule uses all diagnosis fields. *Reason:* one consistent field set across outcome, exclusions, covariates and negative control.
+- **J19 HMO during follow-up:** treat like loss of coverage; assume fee-for-service months come first and censor at the end of month 12 − *h* (*h* = HMO months that year); use the earlier of the J4 and J19 dates; exclude as inconsistent if the date falls on or before index. *Reason:* HMO months produce no fee-for-service claims, so outcomes would go silently missing.
+- **Limitation added:** drugs given in hospital aren't in Part D, so antibiotic exposure is undercounted. *Reason:* readers need to know that the antibiotic covariates and censoring model miss inpatient exposure.
