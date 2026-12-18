@@ -15,6 +15,11 @@ jobs:
         with:
           use-public-rspm: true
 
+      # igraph (a dependency of targets) needs the GLPK and libxml2 system
+      # libraries; without them renv fails with "error testing if 'igraph' can be loaded".
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y libglpk-dev libxml2-dev
+
       - uses: r-lib/actions/setup-renv@v2
 
       - name: Run tests
