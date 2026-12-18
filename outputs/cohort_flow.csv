@@ -1,0 +1,11 @@
+"step","n_all","n_ppi","n_h2ra","n_both_classes","excluded_all"
+"1_first_ppi_h2ra_fill_2009_2010",45394,32256,13102,36,0
+"2_not_both_classes_on_index",45358,32256,13102,0,36
+"3_age_65_plus",36911,26315,10596,0,8447
+"4_prev_year_A_B_D_12_months",32036,22855,9181,0,4875
+"5_prev_year_hmo_0_months",20516,14650,5866,0,11520
+"6_no_ppi_h2ra_fill_365d_before",12619,8917,3702,0,7897
+"7_no_cdiff_365d_before_or_index",12356,8731,3625,0,263
+"8_no_oral_vancomycin_365d_before",12339,8719,3620,0,17
+"9_alive_at_index",12339,8719,3620,0,0
+"10_consistent_coverage_record",11588,8194,3394,0,751

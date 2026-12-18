@@ -249,6 +249,9 @@ Aggregate counts only:
   first-line *C. diff* treatment, and it is also used against *H. pylori*. A
   prior fill may therefore reflect an uncoded past infection, not just ordinary
   antibiotic exposure. It is kept in the antibiotic covariate.
+- **Distinct-drug count slightly overcounts.** Only drugs on the project code
+  lists are mapped to ingredients; other drugs are counted by NDC, so two NDCs
+  for the same unlisted ingredient count twice (decision C5).
 
 **Extensions**
 - **Sequential trials from every eligible fill** (J12): emulate a new trial at

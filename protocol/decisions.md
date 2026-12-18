@@ -82,3 +82,16 @@ Full rules are in `protocol/protocol.md`, Section 2.1, under the same J numbers.
 - **S4 descriptive only:** the inpatient-only outcome is reported as counts and crude cumulative incidence, with no effect estimate. Decided from the feasibility event count (17 events: 10 PPI, 7 H2RA), before any effect estimate was computed. *Reason:* 17 events can't support a weighted effect estimate, and deciding this before seeing results rules out choosing the analysis to fit the answer.
 - **Primary outcome confirmed:** *C. diff* (139 events: 92 PPI, 47 H2RA) meets the ≥ 50 rule, so the pneumonia fallback is not used. *Reason:* the pre-specified J17 rule, applied as written.
 - **Protocol frozen** as Version 1.0 (git tag `protocol-v1`). *Reason:* freezing after feasibility and before any effect estimate means later changes are visible as deviations, not quiet edits.
+
+**2026-12-18 (analytic cohort)**
+
+- **C1 Zero follow-up at end of data:** keep the 2 PPI initiators indexed on 2010-12-31 (0 days of follow-up), because the frozen protocol has no rule excluding them; the validation allows 0 days only for that index date and reports the count. No deviation: the cohort stays at the frozen 11,588. *Reason:* changing the frozen cohort for 2 people who add no person-time to any estimate would be a deviation with no benefit.
+- **C2 Same-day ties:** *C. diff* > death > censoring; an event on the censoring date counts. *Reason:* claims are dated by day, so a person is still under follow-up on their last covered day.
+- **C3 Censor-reason priority on ties:** coverage (J4, and J21 labelled "coverage") > hmo (J19) > end_of_data > day_365. *Reason:* losing coverage is the reason that most threatens outcome capture, so it is reported first.
+- **C4 Sex and race:** taken from the 2008 beneficiary file. *Reason:* they are constant in DE-SynPUF and 2008 is the one year everyone has a record.
+- **C5 Distinct drugs:** listed drugs counted by ingredient, unlisted drugs by NDC. *Reason:* only the project code lists carry an ingredient mapping; the slight overcount is recorded as a limitation (protocol Section 6).
+- **C6 Secondary outcomes:** pneumonia, cataract and inpatient-only *C. diff* dates are the first within 365 days, counted only up to each person's censoring date. *Reason:* the same follow-up window as the primary outcome.
+- **C7 Raw C. diff date:** the column is `c_diff_date_raw`, the first *C. diff* within 365 days even if after censoring; `event_type` is the source of truth for whether it counts. *Reason:* keeps the claim date for audit while the name prevents mistaking it for the counted event date.
+- **C8 Audit columns:** `lookback_start`, `lookback_end`, `chronic_flags_year` and `last_covariate_date` stay in the analytic cohort. *Reason:* anyone can verify that no covariate uses the index date or later.
+- **C9 H. pylori packs in the look-back:** count as prior antibiotic exposure. *Reason:* the pack contains amoxicillin and clarithromycin; consistent with J23.
+- **C10 Recoding:** chronic flags 2 → 0; no claims → 0 (not missing); treatment labelled "PPI"/"H2RA" with H2RA as reference. *Reason:* DE-SynPUF codes "no" as 2, and absence of claims means no recorded use.
