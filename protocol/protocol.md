@@ -1,9 +1,10 @@
 # Protocol: PPI vs H2RA initiation and 365-day risk of *C. difficile* infection
 
-**Version 0.2, DRAFT (not frozen).** This protocol is frozen as `protocol-v1` only
-after the feasibility counts (Section 4.0). Until then, rules may change without a
-deviations-log entry. **[J#]** tags point to the operational definitions in
-Section 2.1 and to the matching entries in `protocol/decisions.md`.
+**Version 1.0, FROZEN 2026-12-18** (git tag `protocol-v1`). Frozen after the
+feasibility counts (Section 7) and before any effect estimate was computed. From
+now on, every change is recorded in the deviations log (Section 8). **[J#]** tags
+point to the operational definitions in Section 2.1 and to the matching entries in
+`protocol/decisions.md`.
 
 **Data:** CMS DE-SynPUF Sample 1 (2008–2010), rebuilt by `scripts/download_synpuf.sh`.
 **Codebook:** `data/raw/docs/synpuf_codebook.pdf`. Codebook section IDs (e.g. BEN-12,
@@ -44,8 +45,9 @@ pump inhibitor (PPI), compared with starting a histamine-2 receptor antagonist
 - **[J1] Drug identification.** `PROD_SRVC_ID` (PDE-4) contains only NDC11 codes.
   PPI (omeprazole, esomeprazole, lansoprazole, dexlansoprazole, pantoprazole,
   rabeprazole) and H2RA (famotidine, ranitidine, cimetidine, nizatidine) NDCs are
-  mapped to ingredients from a public source (RxNorm or the FDA NDC Directory). The
-  source and download date are recorded with the codelist in `inst/codelists/`.
+  mapped to ingredients from RxNorm (NLM RxNav API, historical NDCs included). The
+  lists in `inst/codelists/` hold code, group, ingredient and RxCUI; the source,
+  query steps and access date are recorded in `scripts/build_codelists.R`.
   Feasibility reports the share of PDE rows whose NDC maps to any ingredient and
   the share that maps to a PPI or H2RA. If under ~50% of PDE rows map to any
   ingredient, this is flagged before any further work.
@@ -136,6 +138,19 @@ pump inhibitor (PPI), compared with starting a histamine-2 receptor antagonist
   apply, the earlier censoring date is used. As in J4, if the computed date falls
   on or before index, the person is excluded as an inconsistent record and
   counted in the cohort flow.
+- **[J20] Ambiguous drug codes.** An NDC that RxNorm links to unrelated products
+  in two drug groups (a reused code, e.g. famotidine at one time and ampicillin
+  at another) is dropped from every list. An NDC in two groups through the same
+  product (e.g. an H. pylori pack) is kept in both. Four NDCs were dropped.
+- **[J21] Missing yearly beneficiary record.** If a person alive in a follow-up
+  year has no beneficiary record for that year, coverage ends on 31 December of
+  the previous year (handled with J4 and J19).
+- **[J22] Claims without a start date.** Claims with a missing `CLM_FROM_DT`
+  (IP-4, OP-4, CAR-3) are ignored by every date-based rule, and their number is
+  reported in the feasibility counts.
+- **[J23] Combination products at index.** An index fill of a PPI combination
+  product, including H. pylori packs (PPI plus antibiotics), counts as PPI
+  initiation.
 
 ---
 
@@ -207,7 +222,7 @@ Aggregate counts only:
 | S1 | Truncate weights at the 1st/99th percentiles | Influence of extreme weights / near-positivity violations |
 | S2 | Per-protocol grace period of 15 days and of 60 days (primary: 30) | Sensitivity of the stopping definition |
 | S3 | 180-day washout for prior PPI/H2RA use (primary: 365) | New-user definition |
-| S4 | Inpatient-only outcome (inpatient claims only) | Outcome misclassification from outpatient/carrier codes |
+| S4 | Inpatient-only outcome (inpatient claims only). **Descriptive only:** report event counts and crude cumulative incidence by arm, with no effect estimate. Decided 2026-12-18 from the feasibility event count (17 events: 10 PPI, 7 H2RA), before any effect estimate was computed. | Outcome misclassification from outpatient/carrier codes |
 | S5 | E-value for the primary risk ratio and its CI bound | Strength of unmeasured confounding needed to explain the result away |
 | S6 | Restrict to 2009 index dates **[J14]** | Everyone can be followed for the full 365 days, so no reliance on the administrative-censoring assumption |
 | NC | Negative control outcome: cataract (ICD-9 366.x), same pipeline | Residual confounding. No causal effect is expected, so a non-null result signals bias. |
@@ -243,9 +258,57 @@ Aggregate counts only:
 
 ---
 
-## 7. Deviations log
+## 7. Feasibility results (2026-12-18)
 
-Changes made after the protocol is frozen as `protocol-v1`.
+From `outputs/feasibility_counts.csv` (aggregate counts only), produced by the
+`feasibility` target in `_targets.R`. No effect estimates were computed.
+
+**Drug identification (J1).** In a random sample of 2,000 PDE rows, 100% of NDCs
+map to an RxNorm drug (95% CI 99.8–100%), so the < 50% stop rule is not triggered.
+PPI fills are 2.1% of PDE rows, H2RA 0.9%, antibiotics 3.6%.
+
+**Data checks.** ICD-9 codes are stored without decimal points (J11). Birth and
+death dates agree across yearly files, and no claims are dated after death
+(J5, J6). Claims without a start date: 68 inpatient, 11,253 outpatient, 0 carrier
+(J22).
+
+**Cohort flow** (people remaining after each step):
+
+| Step | All | PPI | H2RA |
+|---|---:|---:|---:|
+| 1. First PPI or H2RA fill in 2009–2010 | 45,394 | 32,256 | 13,102 |
+| 2. Not both classes on the index date (36 removed) | 45,358 | 32,256 | 13,102 |
+| 3. Age 65+ | 36,911 | 26,315 | 10,596 |
+| 4. 12 months of Part A, B and D in the year before index | 32,036 | 22,855 | 9,181 |
+| 5. 0 HMO months in the year before index | 20,516 | 14,650 | 5,866 |
+| 6. No PPI or H2RA fill in the 365 days before index | 12,619 | 8,917 | 3,702 |
+| 7. No *C. diff* code in the 365 days before or on index | 12,356 | 8,731 | 3,625 |
+| 8. No oral vancomycin fill in the 365 days before index | 12,339 | 8,719 | 3,620 |
+| 9. Alive at index | 12,339 | 8,719 | 3,620 |
+| 10. Consistent coverage record (J4, J19; 751 removed) | **11,588** | **8,194** | **3,394** |
+
+**Events during follow-up** (median follow-up 365 days in both arms):
+
+| Outcome | All | PPI | H2RA |
+|---|---:|---:|---:|
+| ***C. diff*, any diagnosis field (primary)** | **139** | **92** | **47** |
+| *C. diff*, inpatient claims only (S4, descriptive) | 17 | 10 | 7 |
+| *C. diff*, 2009 index dates only (S6) | 113 | 78 | 35 |
+| Pneumonia hospitalization (J17 fallback) | 74 | 56 | 18 |
+| Cataract (negative control) | 2,447 | 1,780 | 667 |
+| Death (competing event) | 155 | 106 | 49 |
+| Censored for coverage loss or HMO (J4, J19) | 1,009 | 736 | 273 |
+
+**Decision on the primary outcome (J17).** There are 139 *C. diff* events, which
+meets the ≥ 50 threshold, so *C. diff* stays the primary outcome and the pneumonia
+fallback is not used. The H2RA arm has 47 events, so its estimates will be
+imprecise.
+
+---
+
+## 8. Deviations log
+
+Changes made after the protocol was frozen as `protocol-v1` (2026-12-18).
 
 | Date | Change | Reason |
 |---|---|---|
