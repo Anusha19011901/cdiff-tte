@@ -7,7 +7,9 @@
 - The protocol lives in `protocol/protocol.md` and overrides anything else, including this file.
 
 ## Data
-- Never read, print, or commit anything in `data/`. Never commit data.
+- Never print raw patient-level rows into the chat or commit anything in `data/`.
+  Read data only through DuckDB. Aggregate counts and summaries are fine.
+- `data/raw/` is rebuilt from scratch by `scripts/download_synpuf.sh`.
 - Query the database with dbplyr; `collect()` only at the end of a step.
 
 ## Code layout
