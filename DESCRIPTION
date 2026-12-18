@@ -9,13 +9,19 @@ Description: A {targets} pipeline emulating a target trial that compares new
 License: MIT
 Encoding: UTF-8
 Imports:
+    cobalt,
     DBI,
     dbplyr,
     dplyr,
     duckdb,
+    ggplot2,
     jsonlite,
+    knitr,
     lubridate,
+    splines,
     targets,
     tarchetypes,
     testthat,
-    tidyr
+    tidyr,
+    WeightIt,
+    withr

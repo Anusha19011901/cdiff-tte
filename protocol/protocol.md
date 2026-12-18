@@ -315,4 +315,4 @@ Changes made after the protocol was frozen as `protocol-v1` (2026-12-18).
 
 | Date | Change | Reason |
 |---|---|---|
-| | | |
+| 2026-12-18 | Added C5 limitation (distinct-drug overcount). | Disclosure only; no change to methods. |

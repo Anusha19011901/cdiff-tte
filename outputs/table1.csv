@@ -1,0 +1,25 @@
+"variable","label","statistic","PPI","H2RA","smd"
+"n","People","n","8,194","3,394",NA
+"age","Age (years)","mean (SD)","77.3 (8.2)","77.4 (8.3)",-0.004
+"female","Female","n (%)","5,089 (62.1%)","2,097 (61.8%)",0.007
+"race_white","Race: White","n (%)","6,907 (84.3%)","2,826 (83.3%)",0.028
+"race_black","Race: Black","n (%)","698 (8.5%)","313 (9.2%)",-0.025
+"race_hispanic","Race: Hispanic","n (%)","210 (2.6%)","104 (3.1%)",-0.03
+"race_other","Race: Other","n (%)","379 (4.6%)","151 (4.4%)",0.008
+"cc_alzhdmta","Alzheimer's or related dementia","n (%)","2,031 (24.8%)","853 (25.1%)",-0.008
+"cc_chf","Heart failure","n (%)","2,982 (36.4%)","1,214 (35.8%)",0.013
+"cc_chrnkidn","Chronic kidney disease","n (%)","1,678 (20.5%)","724 (21.3%)",-0.021
+"cc_cncr","Cancer","n (%)","605 (7.4%)","272 (8.0%)",-0.024
+"cc_copd","COPD","n (%)","1,393 (17.0%)","556 (16.4%)",0.017
+"cc_depressn","Depression","n (%)","2,169 (26.5%)","931 (27.4%)",-0.022
+"cc_diabetes","Diabetes","n (%)","3,801 (46.4%)","1,539 (45.3%)",0.021
+"cc_ischmcht","Ischemic heart disease","n (%)","4,171 (50.9%)","1,642 (48.4%)",0.05
+"cc_osteoprs","Osteoporosis","n (%)","1,716 (20.9%)","625 (18.4%)",0.064
+"cc_ra_oa","Rheumatoid arthritis or osteoarthritis","n (%)","1,536 (18.7%)","576 (17.0%)",0.046
+"cc_strketia","Stroke or TIA","n (%)","435 (5.3%)","185 (5.5%)",-0.006
+"n_inpatient_stays","Inpatient stays (look-back)","median [IQR]","0 [0, 0]","0 [0, 0]",-0.009
+"n_outpatient_visits","Outpatient visit days (look-back)","median [IQR]","2 [0, 5]","2 [0, 5]",0.007
+"n_distinct_drugs","Distinct drugs (look-back)","median [IQR]","30 [20, 41]","29 [19, 40]",0.034
+"prior_antibiotic","Prior antibiotic fill","n (%)","5,283 (64.5%)","2,153 (63.4%)",0.022
+"prior_gi_bleed_ulcer","Prior GI bleed or ulcer","n (%)","1,160 (14.2%)","457 (13.5%)",0.02
+"index_year_2010","Index year 2010","n (%)","2,941 (35.9%)","1,238 (36.5%)",-0.012

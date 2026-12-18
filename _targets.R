@@ -56,5 +56,39 @@ list(
   tar_target(cohort_summary_csv, {
     cohort_checks
     write_output_csv(cohort_summary(analytic_cohort), "outputs/cohort_summary.csv")
-  }, format = "file")
+  }, format = "file"),
+
+  # ---- Propensity score, weights, balance (protocol Section 4.1, steps 2-5) --
+  # Blinded: `baseline` holds only treatment and Section 3 covariates, and
+  # every target below is built from it. No outcome column is reachable here.
+  tar_target(baseline, {
+    cohort_checks
+    baseline_data(analytic_cohort)
+  }),
+  tar_target(table1, table1_by_arm(baseline)),
+  tar_target(table1_files, write_table1(table1, "outputs/table1.csv", "outputs/table1.html"),
+             format = "file"),
+  tar_target(ps_fit, fit_ps(baseline)),
+  tar_target(ps_model_files,
+             write_ps_model(ps_fit, "outputs/ps_model_coefficients.csv",
+                            "outputs/ps_model_fit.csv", "outputs/ps_model_knots.csv"),
+             format = "file"),
+  tar_target(ps_overlap, overlap_summary(ps_fit$ps)),
+  tar_target(ps_overlap_csv, write_output_csv(ps_overlap, "outputs/ps_overlap.csv"), format = "file"),
+  tar_target(ps_overlap_png, plot_ps_overlap(ps_fit$ps, "outputs/figures/ps_overlap.png"),
+             format = "file"),
+  tar_target(iptw, cohort_weights(ps_fit)),
+  tar_target(iptw_vs_weightit, check_weights_weightit(baseline, ps_fit, iptw)),
+  tar_target(weights_summary_csv, write_output_csv(weight_summary(iptw), "outputs/iptw_summary.csv"),
+             format = "file"),
+  tar_target(table1_weighted, table1_by_arm(baseline, iptw$w)),
+  tar_target(table1_weighted_files,
+             write_table1(table1_weighted, "outputs/table1_weighted.csv", "outputs/table1_weighted.html"),
+             format = "file"),
+  tar_target(balance, balance_table(baseline, iptw)),
+  tar_target(balance_csv, write_output_csv(balance, "outputs/balance.csv"), format = "file"),
+  tar_target(love_plot_png, plot_love(baseline, iptw, "outputs/figures/love_plot.png"),
+             format = "file"),
+  # Fails the pipeline if any |weighted SMD| >= 0.1; outcome steps will depend on it.
+  tar_target(balance_gate, check_balance(balance))
 )

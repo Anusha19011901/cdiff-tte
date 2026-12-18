@@ -1,0 +1,5 @@
+"variable","boundary_lower","boundary_upper","interior","spline_df"
+"age",66,93,"73; 80",3
+"n_inpatient_stays",0,2,"1",2
+"n_outpatient_visits",0,11,"1; 4",3
+"n_distinct_drugs",8,61,"24; 36",3

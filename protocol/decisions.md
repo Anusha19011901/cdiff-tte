@@ -95,3 +95,14 @@ Full rules are in `protocol/protocol.md`, Section 2.1, under the same J numbers.
 - **C8 Audit columns:** `lookback_start`, `lookback_end`, `chronic_flags_year` and `last_covariate_date` stay in the analytic cohort. *Reason:* anyone can verify that no covariate uses the index date or later.
 - **C9 H. pylori packs in the look-back:** count as prior antibiotic exposure. *Reason:* the pack contains amoxicillin and clarithromycin; consistent with J23.
 - **C10 Recoding:** chronic flags 2 → 0; no claims → 0 (not missing); treatment labelled "PPI"/"H2RA" with H2RA as reference. *Reason:* DE-SynPUF codes "no" as 2, and absence of claims means no recorded use.
+
+**2026-12-18 (propensity score, weights, balance)**
+
+- **P1 Spline knots:** natural cubic splines for age and the three count variables, with knots at the 5th/35th/65th/95th percentiles (Harrell's 4-knot default, 3 df); for inpatient stays, where the percentiles coincide, knots at 0, 1 and 2 (2 df). Knots come from the pooled cohort. *Reason:* 3 df is flexible enough for 11,588 people without overfitting, the curve is linear beyond the outer knots so extreme values can't bend it, and the fallback still separates 0, 1 and 2 stays.
+- **P2 SMD definition:** SMD = (PPI − H2RA) / pooled unweighted SD, with p(1 − p) as the variance for binary variables; checked against cobalt. *Reason:* a fixed denominator means weighting only changes the difference, so before and after are on the same scale.
+- **P3 Table 1 statistics:** age as mean (SD), counts as median [IQR], binary variables as n (%); weighted versions use the sum of weights, weighted mean and SD, and weighted quantiles. *Reason:* the counts are heavily skewed, so a median describes them better than a mean.
+- **P4 Model terms:** race as indicators with White as reference; index year as a 2010 indicator; counts entered as splines, not log-transformed. *Reason:* standard coding; splines handle the pile-up at 0 without an arbitrary log(x + 1).
+- **P5 Blinding:** the PS stage reads only treatment and Section 3 covariates; every outcome target depends on a balance gate that fails if any |weighted SMD| ≥ 0.1. *Reason:* the outcome can't influence PS-model choices if the code can't reach it until balance is accepted.
+- **P6 Overlap and trimming:** overlap = share of each arm outside the other arm's PS range; no trimming in the main analysis. *Reason:* the protocol has no trimming rule; weight truncation is sensitivity analysis S1.
+- **P7 Weighted Table 1:** produced as a separate table (outputs/table1_weighted.*) with unweighted and weighted SMDs side by side. *Reason:* protocol step 2 asks for both versions.
+- **P8 Outputs and packages:** PS model summary split into coefficients, fit statistics and knots files; HTML tables via knitr; added cobalt, ggplot2, knitr, splines, WeightIt and withr. *Reason:* knitr avoids a heavier table dependency; separate files keep each table tidy.
